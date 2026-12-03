@@ -23,7 +23,7 @@ and results are in `<org>_<model>/<category>/<task>/README.md`. Sorted by how ma
 | 5 | HLE w/ tools | knowledge-and-reasoning | expert-knowledge | agent |  | PARTIAL | native hle is no-tools; tool-use variant needs custom solver | DeepSeek-V4, GLM-5.x, Gemma-4, Nemotron-3.x, Qwen3.8 |
 | 5 | AutomationBench | general-tool-usage | tool-use | agent |  | MISSING | NOT IMPLEMENTED - top-4 gap | DeepSeek-V4, GLM-5.x, Kimi-K3, Nex-N2.5, Qwen3.8 |
 | 5 | Toolathlon | general-tool-usage | tool-use | agent |  | MISSING | NOT IMPLEMENTED - top-4 gap | DeepSeek-V4, GLM-5.x, Kimi-K3, Nex-N2.5, Qwen3.8 |
-| 4 | AIME 2025 | knowledge-and-reasoning | math-reasoning | none |  | inspect_evals | aime2025 | Granite-4.2, MiniCPM5, Nemotron-3.x, Step-3.5-Flash |
+| 4 | AIME 2025 | knowledge-and-reasoning | math-reasoning | none | ✅ | inspect_evals | aime2025 | Granite-4.2, MiniCPM5, Nemotron-3.x, Step-3.5-Flash |
 | 4 | SciCode | agentic-and-coding | research-auto | sandbox |  | inspect_evals | scicode | Granite-4.2, Kimi-K3, MiniCPM5, Nemotron-3.x |
 | 4 | tau2-bench | general-tool-usage | tool-use | agent | ✅ | inspect_evals | tau2_airline / tau2_banking / tau2_retail / tau2_telecom | Gemma-4, MiniCPM5, Nemotron-3.x, Step-3.5-Flash |
 | 4 | LongBench v2 | long-context | long-context | none |  | PARTIAL | niah / infinite_bench cover long-ctx, not LongBench-v2 | DeepSeek-V4, MiniCPM5, Nemotron-3.x, Qwen3.8 |
@@ -74,11 +74,11 @@ and results are in `<org>_<model>/<category>/<task>/README.md`. Sorted by how ma
 | 1 | BigCodeBench | agentic-and-coding | code-gen | sandbox |  | inspect_evals | bigcodebench | DeepSeek-V4 |
 | 1 | DROP | knowledge-and-reasoning | general-reasoning | none |  | inspect_evals | drop | DeepSeek-V4 |
 | 1 | DocVQA | multimodal | doc-understanding | none |  | inspect_evals | docvqa | DeepSeek-V4 |
-| 1 | GSM8K | knowledge-and-reasoning | math-reasoning | none |  | inspect_evals | gsm8k | DeepSeek-V4 |
+| 1 | GSM8K | knowledge-and-reasoning | math-reasoning | none | ✅ | inspect_evals | gsm8k | DeepSeek-V4 |
 | 1 | HealthBench | knowledge-and-reasoning | domain-professional | none |  | inspect_evals | healthbench | Qwen3.8 |
 | 1 | HellaSwag | knowledge-and-reasoning | general-reasoning | none |  | inspect_evals | hellaswag | DeepSeek-V4 |
 | 1 | HumanEval | agentic-and-coding | code-gen | sandbox |  | inspect_evals | humaneval | DeepSeek-V4 |
-| 1 | IFEval | knowledge-and-reasoning | instruction-following | none |  | inspect_evals | ifeval | MiniCPM5 |
+| 1 | IFEval | knowledge-and-reasoning | instruction-following | none | ✅ | inspect_evals | ifeval | MiniCPM5 |
 | 1 | LCB-Pro | agentic-and-coding | code-gen | sandbox |  | inspect_evals | livecodebench_pro | MiniCPM5 |
 | 1 | MATH | knowledge-and-reasoning | math-reasoning | none |  | inspect_evals | math | DeepSeek-V4 |
 | 1 | MGSM | knowledge-and-reasoning | math-reasoning | none |  | inspect_evals | mgsm | DeepSeek-V4 |
@@ -312,11 +312,11 @@ Status: ✔ runnable, ~ partial (substitute only), ✗ missing. `#` = families r
 | status | # | Benchmark | Exec | Registry task / note | Repo |
 |---|---|---|---|---|---|
 | ✗ | 6 | HMMT | none |  |  |
-| ✔ | 4 | AIME 2025 | none | aime2025 |  |
+| ✔ | 4 | AIME 2025 | none | aime2025 | ✅ |
 | ✗ | 4 | IMOAnswerBench | none |  |  |
 | ✔ | 3 | AIME 2026 | none | aime2026 | ✅ |
 | ✗ | 2 | MathArena Apex | none |  |  |
-| ✔ | 1 | GSM8K | none | gsm8k |  |
+| ✔ | 1 | GSM8K | none | gsm8k | ✅ |
 | ✔ | 1 | MATH | none | math |  |
 | ✔ | 1 | MGSM | none | mgsm |  |
 | ~ | 1 | MATH-500 | none |  |  |
@@ -353,7 +353,7 @@ Status: ✔ runnable, ~ partial (substitute only), ✗ missing. `#` = families r
 |---|---|---|---|---|---|
 | ✗ | 4 | IFBench | none |  |  |
 | ✗ | 2 | Arena-Hard | none |  |  |
-| ✔ | 1 | IFEval | none | ifeval |  |
+| ✔ | 1 | IFEval | none | ifeval | ✅ |
 | ✗ | 1 | Multi-Challenge | none |  |  |
 | ✗ | 1 | Multi-IF | none |  |  |
 

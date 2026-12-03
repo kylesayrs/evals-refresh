@@ -219,3 +219,9 @@ Setup gives the commands), name and place them as you like, and point `local_orc
   Don't reuse that setup for new DeepSWE runs.
 - A `client_requirements.txt` that contains litellm next to `openai==3.14.0` installs only with
   `pip install --no-deps -r client_requirements.txt`; a resolving install fails on litellm's `openai<3` pin.
+- Venvs created with `uv` have no `pip` module: `<venv>/bin/python -m pip freeze` fails. Freeze them with
+  `uv pip freeze --python <venv>/bin/python` instead, and note the uv origin in the requirements header.
+- `inspect_evals/ifeval` needs the checker package `instruction_following_eval`, which is git-only (not on
+  PyPI, and `pip install inspect-evals[ifeval]` cannot resolve it): install it last with
+  `pip install "instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval"`.
+  The ifeval dirs' `client_requirements.txt` headers say the same.

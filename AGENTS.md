@@ -301,6 +301,10 @@ Python.
   re-resolve the threshold after registration, and inspect_harbor, which hardcodes `CompactionEdit()`, could
   expose the threshold as a task arg. The 128,000 is only the compaction trigger and never a hard cap, so
   contexts above it still occur.
+- **A stopped `inspect eval` leaves a usable partial log.** The in-flight `.eval` has `status: started` and
+  `results=None`, but every completed sample (with its scores) is already flushed: read it with
+  `read_eval_log` and compute partial stats from `log.samples` directly. Do not treat `results=None` as a
+  corrupt file; do skip such files when collating finished runs.
 - **vLLM 0.32 returns reasoning in the `reasoning` message field** (OpenAI style), not `reasoning_content`.
   inspect-ai 0.3.273 parses it into a separate reasoning content part; check the field name in a raw
   `/v1/chat/completions` response before concluding the reasoning parser is broken.
