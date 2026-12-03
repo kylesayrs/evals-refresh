@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# mmlu-pro on RedHatAI/phi-2-super-marlin against an already-running vLLM server (PORT).
+# Sampling: neither the checkpoint nor abacaj/phi-2-super ships a generation_config.json with sampling keys, so vLLM's defaults apply (temperature 1.0, top_p 1.0), sent explicitly per request.
+
+set -euo pipefail
+
+# What this measures: MMLU-Pro (TIGER-Lab/MMLU-Pro, 12,032 questions, 10-way multiple choice,
+# revision pinned by inspect_evals 0.20.0), inspect_evals's multiple-choice solver. 1 epoch.
+# Sampling params come from the model's generation config (see header note); answers must end with
+# the letter on the last line (unparsed answers count as wrong in the headline score).
+# -M client_timeout raises Inspect's HTTP timeout (default 600s) so long generations are not cut
+# off and retried from scratch.
+MODEL="${MODEL:-RedHatAI/phi-2-super-marlin}"
+PORT="${PORT:-8004}"
+EPOCHS="${EPOCHS:-1}"
+LOG_DIR="${LOG_DIR:-./logs}"
+
+export VLLM_BASE_URL="${VLLM_BASE_URL:-http://localhost:${PORT}/v1}"
+export VLLM_API_KEY="${VLLM_API_KEY:-local}"
+
+inspect eval inspect_evals/mmlu_pro \
+  --model "vllm/${MODEL}" \
+  --epochs "$EPOCHS" --epochs-reducer mean \
+  --temperature 1.0 --top-p 1.0 \
+  --max-tokens "${MAX_TOKENS:-768}" \
+  --max-connections "${MAX_CONNECTIONS:-64}" \
+  -M client_timeout=7200 \
+  --log-dir "$LOG_DIR" \
+  "$@"
