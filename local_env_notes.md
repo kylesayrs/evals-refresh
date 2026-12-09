@@ -195,6 +195,15 @@ Keep them in `local_env_notes.local.md` next to this file, which git ignores, an
 
 - Launch long runs with `setsid nohup ...` so they survive a Claude Code restart or a dropped SSH session (but see
   lingering above).
+- **Agent harness shells can export `CUDA_VISIBLE_DEVICES` (one host exported `1,3`), which an
+  orchestrator default like `CUDA_VISIBLE_DEVICES:-N` silently inherits** — the first smoke of a
+  study served on GPU 1 while the chg reservation held GPU 2. Always pass the GPU explicitly
+  (`CUDA_VISIBLE_DEVICES=2 ./local_orchestrator.sh`) or `unset CUDA_VISIBLE_DEVICES` first, and
+  let the teardown's `nvidia-smi -i` output confirm the GPU you think you used.
+- **Preparing a serve dir of symlinks into an HF-cache snapshot? Replace symlinks with real files
+  before writing anything into it.** `open(path, "w")` follows the symlink and rewrites the pinned
+  snapshot's own file (a filtered `model.safetensors.index.json` written this way corrupted the
+  snapshot's index; restored by force-re-downloading that one file from the Hub).
 - `inspect eval-retry <log>` resumes an interrupted eval. It first writes a `-recovered.eval` copy of the log; the new
   log it writes carries all samples (finished ones kept, unfinished and errored ones rerun).
 - A running eval can be retuned live: `inspect ctl config <task_id> --max-samples N --max-sandboxes N --key docker N

@@ -274,6 +274,38 @@ Python.
   or log in with `gh auth login`.
 - **vLLM prints an `EngineDeadError` traceback at shutdown** when the orchestrator kills it.
   It is noise if it appears at the moment the eval finished.
+- **Never edit a bash script while it runs.** Bash reads scripts incrementally: an edit mid-run
+  makes the running interpreter re-read the file at a byte offset that no longer matches the
+  code it already executed, and the tail of the run executes garbage or fails with
+  "unexpected EOF while looking for matching ...". A 5-task runner edited while its first eval
+  was in flight lost its teardown/log-copy tail this way. Copy the script to run a modified
+  version, or make runners parameterized by env vars from the start.
+- **A checkpoint can declare tensors vLLM's model loader does not know, in its own index.**
+  Zyphra's Zaya1.5-8B base lists `draft-heads.safetensors` (tidar Markov draft heads) in
+  `model.safetensors.index.json`; `ZayaForCausalLM.load_weights` has no slot for them and no
+  `is_unused_checkpoint_weight`, so every serve dies with `KeyError: diffusion_markov_head.w1`
+  at weight load (upstream main included; the model raises `NotImplementedError` for spec
+  decode, so the heads are unusable anyway). Serve from a prepared directory that symlinks every
+  snapshot file except the offending one, with an index that drops those entries — never edit
+  the pinned snapshot itself. Write the filtered index with a REAL file in the serve dir first:
+  writing through a symlinked index rewrites the snapshot's own file (`open(..., "w")` follows
+  the link). The quants ship no draft heads, so base and quants run the identical AR path.
+- **An llm-compressor checkpoint (expanded per-expert tensors,
+  `mlp.experts.<id>.{gate,up,down}_proj[.<quant param>]`) does not load into a model whose
+  loader expects the stacked layout** (`experts.{gate_up,down}_proj[.<param>]`, as vLLM's
+  ZAYA1 does): every expert tensor KeyErrors at load (upstream main too). The fix is to
+  delegate expanded names to `RoutedExperts.load_weights`, which owns that name mapping
+  (gate/up/down + quant params); carried as an uncommitted working-tree change in the shared
+  vLLM checkout (see the Zaya task dirs' server_requirements.txt headers). Before evaluating a
+  new quant architecture, try the serve once before scheduling anything around it.
+- **What a checkpoint's activation scheme declares and what the engine executes can differ —
+  read the "Backends selected" table, not just that the server starts.** In this vLLM, kernels
+  are chosen by weak `can_implement` checks and activation keys fall back silently
+  (`VLLM_STRICT_QUANT_SCHEME=0` by default): MXFP4+FP8-group-128 MoE experts execute as
+  MXFP4+MXFP8 (`TrtLlmMxfp4Mxfp8`), dense MXFP4+FP8-group-128 linears die hard in the Humming
+  schema check that selection skipped (defeating the scheme's documented fallback), and a
+  checkpoint can silently execute A16 where it declares A8. Check the moe/linear backend lines
+  in serve.log before believing the numbers measure the declared quantization.
 - **Inspect's multiple-choice parser** requires `ANSWER: <LETTER>` on the last line; a model that
   writes `ANSWER: $A` can never be parsed. Check the unparsed count.
 - **DSA/MLA models with a huge native context can OOM vLLM's post-graph warm-up on Hopper.** GLM-5.3's
