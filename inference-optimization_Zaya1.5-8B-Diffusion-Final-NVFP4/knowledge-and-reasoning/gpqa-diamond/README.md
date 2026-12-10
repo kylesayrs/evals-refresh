@@ -70,24 +70,25 @@ inspect view --log-dir ./logs         # browse samples
 
 With model generation config:
 
-`temperature=1.0, top_p=1.0, max_tokens=65536, client_timeout=7200, extra_body.chat_template_kwargs.enable_thinking=true, TP=1 DP=1, epochs=1, 64 samples in flight`
+`temperature=1.0, top_p=1.0, max_tokens=65536, client_timeout=7200, extra_body.chat_template_kwargs.enable_thinking=true, TP=1 DP=1, avg@3 — 3 single-pass epochs (the original 2026-12-08 run plus a 2026-12-09 2-epoch rerun), 64 samples in flight`
 
 the following scores and token stats are obtained:
 
 | metric | value |
 |---|---|
-| accuracy (pass@1, all 198 samples count; errors and unscored are 0) | 0.591 (117 of 198) |
-| stderr (binomial) | 0.035 |
-| samples | 198 (1 epoch) |
+| accuracy (avg@3, all 594 samples across 3 epochs count; errors and unscored are 0) | 0.594 (353 of 594) |
+| per-epoch accuracy (pass@1; epoch 1 = original run, 2–3 = rerun) | 0.591 / 0.596 / 0.596 (117 / 118 / 118 of 198) |
+| stderr of the 3-pass mean (clustered per question: each question's 3-pass mean correctness, then the sample stderr over the 198 questions — the same questions are not counted as independent across passes) | 0.030 |
+| samples | 594 (198 × 3 epochs) |
 | sample errors | 0 |
 | unparsed answers (count as wrong, included above) | 0 |
 | generations truncated at max_tokens | 2 |
 
-| tokens / sample | input | output | reasoning |
+| tokens / sample (pooled over the 3 epochs) | input | output | reasoning |
 |---|---|---|---|
-| mean | 269 | 13,301 | 13,017 |
-| median | 238 | 10,244 | 9,909 |
-| p99 | 828 | 49,895 | 49,889 |
+| mean | 269 | 13,767 | 13,485 |
+| median | 238 | 10,240 | 9,883 |
+| p99 | 828 | 51,137 | 51,105 |
 | max | 2,434 | 65,536 | 65,536 |
 
 Reasoning tokens are a subset of output tokens (the reasoning block is generated then the answer).

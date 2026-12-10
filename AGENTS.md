@@ -173,7 +173,13 @@ keeps completed ones. It reuses the log's task and args; env vars still apply.
 To add epochs to a finished run (when the user asks for avg@N), keep the existing log as epoch 1, run
 `EPOCHS=<N-1>` into its own log dir with the same concurrency (in agentic tasks the number of samples in flight
 changes the time-limit hits), and combine with a per-task mean over all N epochs. Every log numbers its epochs
-from 1: map them to overall epochs before you report per-epoch numbers or point to a sample.
+from 1: map them to overall epochs before you report per-epoch numbers or point to a sample. For the avg@N
+stderr, cluster per question — each question's N-pass mean correctness, then the sample stderr over questions;
+a binomial sqrt(p(1-p)/n) barely shrinks with N because question-level variance dominates, and treating the
+N*n samples as independent understates the error. Pairing the per-question N-pass means across models (the
+same questions) tests quant-vs-base gaps far more sharply than independent stderrs suggest: Zaya1.5 GPQA
+avg@3 put NVFP4 at -0.084 +/- 0.020 (z ~ -4.2) and FP8-BLOCK at -0.024 +/- 0.015 (z ~ -1.6) against the
+BF16 base.
 
 ## 6. README template (fill exactly this, nothing more)
 

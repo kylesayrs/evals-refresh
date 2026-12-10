@@ -6,7 +6,8 @@
 set -euo pipefail
 
 # What this measures: GPQA-Diamond (Idavidrein/gpqa, diamond split, 198 questions, revision pinned
-# by inspect_evals 0.20.0), inspect_evals's multiple-choice solver. 1 epoch.
+# by inspect_evals 0.20.0), inspect_evals's multiple-choice solver. One epoch per invocation
+# (EPOCHS env); the README's avg@3 combines the original pass with a 2-epoch rerun.
 # Answers must end with ANSWER: <LETTER> on the last line (unparsed answers count as wrong
 # in the headline score). -M client_timeout raises Inspect's HTTP timeout (default 600s) so
 # long generations are not cut off and retried from scratch.
